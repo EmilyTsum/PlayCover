@@ -86,6 +86,11 @@ struct AppSettingsView: View {
                         Text("settings.tab.graphics")
                     }
                     .disabled(!(hasPlayTools ?? true))
+                PTMCSettingsView(settings: $viewModel.settings)
+                    .tabItem {
+                        Text("Capture & HUD")
+                    }
+                    .disabled(!(hasPlayTools ?? true))
                 BypassesView(settings: $viewModel.settings,
                              hasPlayTools: $hasPlayTools,
                              task: $currentTask,
@@ -257,6 +262,7 @@ struct GraphicsView: View {
                         Text("4K").tag(4)
                         Text("settings.picker.adaptiveRes.5").tag(5)
                         Text("settings.picker.adaptiveRes.6").tag(6)
+                        Text("Match Mac Display (Native)").tag(7)
                     }
                     .frame(width: 250, alignment: .leading)
                     .help("settings.picker.adaptiveRes.help")
@@ -336,6 +342,11 @@ struct GraphicsView: View {
                         Text("settings.text.detectedResolution")
                         Spacer()
                         Text("\(resolution.width) x \(resolution.height)")
+                    } else if settings.settings.resolution == 7 {
+                        let native = PTMCLaunchBridge.nativeMacDisplayResolution()
+                        Text("Native Mac Display:")
+                        Spacer()
+                        Text(String(format: "%d x %d @ %.1fx", native.width, native.height, native.scale))
                     } else {
                         Spacer()
                     }
@@ -455,6 +466,14 @@ struct GraphicsView: View {
         case 5:
             width = customWidth
             height = customHeight
+        // Match Mac Display (Native points + backingScaleFactor)
+        case 7:
+            let native = PTMCLaunchBridge.nativeMacDisplayResolution()
+            width = native.width
+            height = native.height
+            if customScaler != native.scale {
+                customScaler = native.scale
+            }
         // Adaptive resolution = Off
         default:
             height = 1080

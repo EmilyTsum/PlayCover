@@ -123,6 +123,7 @@ class Entitlements {
             sandboxProfile.append(contentsOf: PlayRules.buildRules(rules: rules.bypass ?? [], bundleID: bundleID))
         }
 
+        sandboxProfile.append(contentsOf: PTMCLaunchBridge.sandboxRules(for: app))
         base["com.apple.security.temporary-exception.sbpl"] = sandboxProfile
 
         return base

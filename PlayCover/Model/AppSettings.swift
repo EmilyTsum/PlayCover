@@ -52,6 +52,7 @@ struct AppSettingsData: Codable {
     var resizableAspectRatioHeight = 0
     var blockSleepSpamming = false
     var ignoreUnityKeyboardInitializationError = false
+    var ptmc = PTMCSettings()
 
     init() {}
 
@@ -95,6 +96,7 @@ struct AppSettingsData: Codable {
         blockSleepSpamming = try container.decodeIfPresent(Bool.self, forKey: .blockSleepSpamming) ?? false
         ignoreUnityKeyboardInitializationError = try container.decodeIfPresent(
             Bool.self, forKey: .ignoreUnityKeyboardInitializationError) ?? false
+        ptmc = try container.decodeIfPresent(PTMCSettings.self, forKey: .ptmc) ?? PTMCSettings()
     }
 }
 
@@ -149,6 +151,11 @@ class AppSettings {
             let resolution = AppSettings.autoResolution()
             updatedSettings.windowWidth = resolution.width
             updatedSettings.windowHeight = resolution.height
+        } else if updatedSettings.resolution == 7 {
+            let native = PTMCLaunchBridge.nativeMacDisplayResolution()
+            updatedSettings.windowWidth = native.width
+            updatedSettings.windowHeight = native.height
+            updatedSettings.customScaler = native.scale
         }
         settings = updatedSettings
     }

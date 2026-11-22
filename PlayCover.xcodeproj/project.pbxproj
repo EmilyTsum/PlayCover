@@ -95,6 +95,9 @@
 		B68FD80D2ACB642100683778 /* PlayAppExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = B68FD80C2ACB642100683778 /* PlayAppExtensions.swift */; };
 		B6AB53C929232B4F00039B2E /* KeyCodeNames.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AB53C829232B4F00039B2E /* KeyCodeNames.swift */; };
 		B6ABDA2A2971EEF700A46E80 /* ProgressVM.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6ABDA292971EEF700A46E80 /* ProgressVM.swift */; };
+		PC50021629211348FD9DA56F /* PTMCSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = PC73AB9B2AD15F4FBCAE9B06 /* PTMCSettings.swift */; };
+		PCA338E50100944C8F9BB77A /* PTMCLaunchBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = PCB96AA053AA6C41E0830DD9 /* PTMCLaunchBridge.swift */; };
+		PC1A4169DC398E45D0B9E325 /* PTMCSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = PCB1511B4898A247679EA025 /* PTMCSettingsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -207,6 +210,9 @@
 		B68FD80C2ACB642100683778 /* PlayAppExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayAppExtensions.swift; sourceTree = "<group>"; };
 		B6AB53C829232B4F00039B2E /* KeyCodeNames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyCodeNames.swift; sourceTree = "<group>"; };
 		B6ABDA292971EEF700A46E80 /* ProgressVM.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProgressVM.swift; sourceTree = "<group>"; };
+		PC73AB9B2AD15F4FBCAE9B06 /* PTMCSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTMCSettings.swift; sourceTree = "<group>"; };
+		PCB96AA053AA6C41E0830DD9 /* PTMCLaunchBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTMCLaunchBridge.swift; sourceTree = "<group>"; };
+		PCB1511B4898A247679EA025 /* PTMCSettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PTMCSettingsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -413,6 +419,7 @@
 				AA970FD228793A310099A5D0 /* PlayCoverRelease.entitlements */,
 				53D9DAF226C1849D0071959E /* PlayCoverError.swift */,
 				53F3802626EB6F5600D6B525 /* Services */,
+				PC52D83F31B2564F6D900F7A /* PTMC */,
 				53F4D29926C43A390020167C /* Model */,
 				53F5E74126C1D369005AED1D /* Utils */,
 				53F5E73E26C1C654005AED1D /* ViewModel */,
@@ -444,6 +451,16 @@
 				AA719647287A0E2500623C15 /* default.yaml */,
 			);
 			path = Rules;
+			sourceTree = "<group>";
+		};
+		PC52D83F31B2564F6D900F7A /* PTMC */ = {
+			isa = PBXGroup;
+			children = (
+				PC73AB9B2AD15F4FBCAE9B06 /* PTMCSettings.swift */,
+				PCB96AA053AA6C41E0830DD9 /* PTMCLaunchBridge.swift */,
+				PCB1511B4898A247679EA025 /* PTMCSettingsView.swift */,
+			);
+			path = PTMC;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -711,6 +728,9 @@
 				AB00EB5229A7BF17006F3225 /* KeyCover.swift in Sources */,
 				68E48B9C295709C000C39879 /* Cacher.swift in Sources */,
 				53D9DAF326C1849D0071959E /* PlayCoverError.swift in Sources */,
+				PC50021629211348FD9DA56F /* PTMCSettings.swift in Sources */,
+				PCA338E50100944C8F9BB77A /* PTMCLaunchBridge.swift in Sources */,
+				PC1A4169DC398E45D0B9E325 /* PTMCSettingsView.swift in Sources */,
 				9286D296273A7E4200958DD3 /* AppSettings.swift in Sources */,
 				B68FD80D2ACB642100683778 /* PlayAppExtensions.swift in Sources */,
 				9272F19E273B74C800DFBEF1 /* AppsVM.swift in Sources */,

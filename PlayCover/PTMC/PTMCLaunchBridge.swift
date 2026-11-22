@@ -1,0 +1,170 @@
+//
+//  PTMCLaunchBridge.swift
+//  PlayCover
+//
+
+import AppKit
+import Foundation
+
+/// Bridges PlayCover per-app settings to PlayTools' runtime plist, environment, sandbox, and Info.plist.
+enum PTMCLaunchBridge {
+    private static let hudStandardElements = "device,layersize,fps,gputime,memory,thermal"
+    private static let hudDetailedElements =
+        "device,layersize,layerscale,memory,fps,fpsgraph,frameinterval,frameintervalgraph," +
+        "frameintervalhistogram,presentdelay,gputime,gputimeline,metalcpu,shaders,thermal," +
+        "framenumber,disk,toplabeledcommandbuffers,toplabeledencoders"
+
+    static var configDirectory: URL {
+        PlayTools.playCoverContainer.appendingPathComponent("PTMC Config")
+    }
+
+    static var statusDirectory: URL {
+        PlayTools.playCoverContainer.appendingPathComponent("PTMC Status")
+    }
+
+    /// Resolves effective HUD mode, keeping compatibility with legacy `metalHUD` boolean.
+    static func effectiveHUDMode(for app: PlayApp) -> PTMCHUDMode {
+        let ptmc = app.settings.settings.ptmc
+        if ptmc.hudMode != .off {
+            return ptmc.hudMode
+        }
+        return app.settings.settings.metalHUD ? .standard : .off
+    }
+
+    static func hudElements(for mode: PTMCHUDMode, customElements: String) -> String {
+        switch mode {
+        case .off:
+            return ""
+        case .standard:
+            return hudStandardElements
+        case .detailed:
+            return hudDetailedElements
+        case .custom:
+            let trimmed = customElements.trimmingCharacters(in: .whitespacesAndNewlines)
+            return trimmed.isEmpty ? hudDetailedElements : trimmed
+        }
+    }
+
+    /// Writes runtime PTMC plist, ensures capture dir, syncs HUD defaults, and updates Game Mode Info.plist flags.
+    static func prepareForLaunch(app: PlayApp) throws {
+        let fm = FileManager.default
+        let settingsData = app.settings.settings
+        let ptmc = settingsData.ptmc
+        let hudMode = effectiveHUDMode(for: app)
+
+        try fm.createDirectory(at: configDirectory, withIntermediateDirectories: true)
+        try fm.createDirectory(at: statusDirectory, withIntermediateDirectories: true)
+        try fm.createDirectory(
+            at: URL(fileURLWithPath: ptmc.resolvedOutputDirectory),
+            withIntermediateDirectories: true
+        )
+
+        let plistURL = configDirectory.appendingPathComponent("\(app.info.bundleIdentifier).plist")
+        let dict = ptmc.plistDictionary(
+            effectiveHUDMode: hudMode,
+            matchMacDisplay: settingsData.resolution == 7
+        )
+        let plistData = try PropertyListSerialization.data(
+            fromPropertyList: dict,
+            format: .xml,
+            options: 0
+        )
+        try plistData.write(to: plistURL, options: .atomic)
+
+        try? Shell.setMetalHUD(app.info.bundleIdentifier, enabled: hudMode != .off)
+        try syncGameModeIfNeeded(app: app, enabled: ptmc.gameMode)
+    }
+
+    /// Environment overrides injected into the launched app for early Metal HUD and display initialization.
+    static func launchEnvironment(for app: PlayApp) -> [String: String] {
+        let ptmc = app.settings.settings.ptmc
+        let hudMode = effectiveHUDMode(for: app)
+        var env: [String: String] = [
+            "PTMC_DIRECT_DISPLAY": ptmc.directDisplay ? "1" : "0",
+            "PTMC_HUD_MODE": hudMode.rawValue
+        ]
+
+        if hudMode != .off {
+            let elements = hudElements(for: hudMode, customElements: ptmc.hudCustomElements)
+            env["MTL_HUD_ENABLED"] = "1"
+            env["MTL_HUD_DISABLE_MENU_BAR"] = "0"
+            env["MTL_HUD_SHOW_VALUE_RANGE"] = "1"
+            env["MTL_HUD_SHOW_METRICS_RANGE"] = "1"
+            if !elements.isEmpty {
+                env["MTL_HUD_ELEMENTS"] = elements
+            }
+            if ptmc.hudScale > 0.05 {
+                env["MTL_HUD_SCALE"] = String(format: "%.2f", ptmc.hudScale)
+            }
+        }
+        return env
+    }
+
+    /// Minimal App Sandbox exception rules required for PTMC runtime config, status, and output folder access.
+    static func sandboxRules(for app: PlayApp) -> [String] {
+        let ptmc = app.settings.settings.ptmc
+        let cfg = escapeSBPL(configDirectory.path)
+        let status = escapeSBPL(statusDirectory.path)
+        let output = escapeSBPL(ptmc.resolvedOutputDirectory)
+        return [
+            "(allow file-read* file-read-metadata (subpath \"\(cfg)\"))",
+            "(allow file* file-read* file-write* file-read-metadata (subpath \"\(status)\"))",
+            "(allow file* file-read* file-write* file-read-metadata (subpath \"\(output)\"))"
+        ]
+    }
+
+    /// Returns native Mac screen points (`width x height`) and `backingScaleFactor` for Match Mac Display mode.
+    static func nativeMacDisplayResolution() -> (width: Int, height: Int, scale: Double) {
+        let readBlock: () -> (Int, Int, Double) = {
+            guard let screen = NSScreen.main ?? NSScreen.screens.first else {
+                return (1920, 1080, 2.0)
+            }
+            let width = max(640, Int(screen.frame.width.rounded()))
+            let height = max(480, Int(screen.frame.height.rounded()))
+            let scale = max(1.0, Double(screen.backingScaleFactor))
+            return (width, height, scale)
+        }
+        if Thread.isMainThread {
+            return readBlock()
+        }
+        return DispatchQueue.main.sync(execute: readBlock)
+    }
+
+    private static func syncGameModeIfNeeded(app: PlayApp, enabled: Bool) throws {
+        var changed = false
+        if enabled {
+            if app.info[bool: "LSSupportsGameMode"] != true {
+                app.info[bool: "LSSupportsGameMode"] = true
+                changed = true
+            }
+            if app.info[bool: "GCSupportsGameMode"] != true {
+                app.info[bool: "GCSupportsGameMode"] = true
+                changed = true
+            }
+            if app.info.applicationCategoryType != .games {
+                app.info.applicationCategoryType = .games
+                changed = true
+            }
+        } else {
+            if app.info[bool: "LSSupportsGameMode"] == true {
+                app.info[bool: "LSSupportsGameMode"] = false
+                changed = true
+            }
+            if app.info[bool: "GCSupportsGameMode"] == true {
+                app.info[bool: "GCSupportsGameMode"] = false
+                changed = true
+            }
+        }
+
+        if changed {
+            try app.info.write()
+            try Shell.signApp(app.executable)
+        }
+    }
+
+    private static func escapeSBPL(_ path: String) -> String {
+        return path
+            .replacingOccurrences(of: "\\", with: "\\\\")
+            .replacingOccurrences(of: "\"", with: "\\\"")
+    }
+}

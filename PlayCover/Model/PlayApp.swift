@@ -77,6 +77,7 @@ class PlayApp: BaseApp {
             if await VersionCheck.shared.checkNewVersion(myApp: self) { return }
 
             settings.sync()
+            try PTMCLaunchBridge.prepareForLaunch(app: self)
 
             // Install PlugIns/localizations before signing so the bundle is fully
             // assembled before its signature is sealed over its contents.
@@ -160,13 +161,20 @@ extension PlayApp {
     func runAppExec() {
         let config = NSWorkspace.OpenConfiguration()
 
-        // Prevent propagating debugging-related variables to child process
-        for (key, _) in ProcessInfo.processInfo.environment where key.hasPrefix("DYLD_") {
+        // Prevent propagating debugging-related variables and inject PTMC/HUD launch env cleanly
+        var childEnv = ProcessInfo.processInfo.environment
+        for key in Array(childEnv.keys) where key.hasPrefix("DYLD_") {
+            childEnv.removeValue(forKey: key)
             unsetenv(key)
         }
         for key in PlayApp.metalEnvKeys {
+            childEnv.removeValue(forKey: key)
             unsetenv(key)
         }
+        for (key, value) in PTMCLaunchBridge.launchEnvironment(for: self) {
+            childEnv[key] = value
+        }
+        config.environment = childEnv
 
         NSWorkspace.shared.openApplication(
             at: aliasURL,
