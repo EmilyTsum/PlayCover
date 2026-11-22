@@ -100,7 +100,7 @@ struct AppSettingsData: Codable {
     }
 }
 
-class AppSettings {
+class AppSettings: ObservableObject {
     static var appSettingsDir: URL {
         let settingsFolder =
             PlayTools.playCoverContainer.appendingPathComponent("App Settings")
@@ -121,7 +121,7 @@ class AppSettings {
     var openWithLLDB: Bool = false
     var openLLDBWithTerminal: Bool = true
     private var suppressPersistence = false
-    var settings: AppSettingsData {
+    @Published var settings: AppSettingsData {
         didSet {
             if !suppressPersistence { encode() }
         }

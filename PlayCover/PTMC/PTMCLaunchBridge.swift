@@ -13,12 +13,11 @@ enum PTMCLaunchBridge {
         "device,layersize,fps,fpsgraph,gputime,presentdelay,memory,thermal,gamemode"
     private static let hudDetailedElements =
         "device,layersize,layerscale,memory,refreshrate,thermal,gamemode,framenumber,fps,fpsgraph," +
-        "gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram," +
-        "metalcpu,shaders,gputimeline"
+        "gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram,shaders"
     private static let hudFullElements =
         "device,layersize,layerscale,memory,refreshrate,thermal,gamemode,framenumber,fps,fpsgraph," +
         "gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram," +
-        "metalcpu,shaders,gputimeline,disk,toplabeledcommandbuffers,toplabeledencoders"
+        "shaders,metalcpu,gputimeline,disk,toplabeledcommandbuffers,toplabeledencoders"
 
     private static let lsRegisterPath =
         "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
@@ -107,7 +106,7 @@ enum PTMCLaunchBridge {
 
         if hudMode != .off {
             let elements = hudElements(for: hudMode, customElements: ptmc.hudCustomElements)
-            let effectiveScale = ptmc.hudScale >= 0.15 ? ptmc.hudScale : 0.35
+            let effectiveScale = (ptmc.hudScale >= 0.05 && ptmc.hudScale <= 1.0) ? ptmc.hudScale : 0.15
             env["MTL_HUD_ENABLED"] = "1"
             env["MTL_HUD_ALIGNMENT"] = "topright"
             env["MTL_HUD_DISABLE_MENU_BAR"] = "0"

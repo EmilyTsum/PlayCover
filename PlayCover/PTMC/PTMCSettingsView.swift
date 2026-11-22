@@ -7,7 +7,7 @@ import AppKit
 import SwiftUI
 
 struct PTMCSettingsView: View {
-    @Binding var settings: AppSettings
+    @ObservedObject var settings: AppSettings
 
     var body: some View {
         ScrollView {
@@ -171,11 +171,20 @@ struct PTMCSettingsView: View {
             }
 
             if settings.settings.ptmc.hudMode != .off {
-                HStack {
-                    Text(String(format: "HUD Scale (%.2fx):", settings.settings.ptmc.hudScale))
-                    Spacer()
-                    Slider(value: $settings.settings.ptmc.hudScale, in: 0.20...1.50, step: 0.05)
-                        .frame(width: 220)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack {
+                        Text(String(
+                            format: "HUD Width (%.0f%% / %.2f):",
+                            settings.settings.ptmc.hudScale * 100.0,
+                            settings.settings.ptmc.hudScale
+                        ))
+                        Spacer()
+                        Slider(value: $settings.settings.ptmc.hudScale, in: 0.05...0.40, step: 0.01)
+                            .frame(width: 220)
+                    }
+                    Text("Apple default is 20% (0.20). Lower values shrink HUD width (min 300px).")
+                        .font(.caption)
+                        .foregroundColor(.secondary)
                 }
             }
         }

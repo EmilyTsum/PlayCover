@@ -81,12 +81,12 @@ struct AppSettingsView: View {
                         Text("settings.tab.km")
                     }
                     .disabled(!(hasPlayTools ?? true))
-                GraphicsView(settings: $viewModel.settings)
+                GraphicsView(settings: viewModel.settings)
                     .tabItem {
                         Text("settings.tab.graphics")
                     }
                     .disabled(!(hasPlayTools ?? true))
-                PTMCSettingsView(settings: $viewModel.settings)
+                PTMCSettingsView(settings: viewModel.settings)
                     .tabItem {
                         Text("Capture & HUD")
                     }
@@ -194,7 +194,7 @@ struct KeymappingView: View {
 
 // swiftlint:disable:next type_body_length
 struct GraphicsView: View {
-    @Binding var settings: AppSettings
+    @ObservedObject var settings: AppSettings
     @State var customWidth = 1920
     @State var customHeight = 1080
     @State var showResolutionWarning = false
