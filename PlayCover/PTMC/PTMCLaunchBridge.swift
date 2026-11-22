@@ -8,11 +8,20 @@ import Foundation
 
 /// Bridges PlayCover per-app settings to PlayTools' runtime plist, environment, sandbox, and Info.plist.
 enum PTMCLaunchBridge {
-    private static let hudStandardElements = "device,layersize,fps,gputime,memory,thermal"
+    private static let hudMinimalElements = "fps,gputime"
+    private static let hudStandardElements =
+        "device,layersize,fps,fpsgraph,gputime,presentdelay,memory,thermal,gamemode"
     private static let hudDetailedElements =
-        "device,layersize,layerscale,memory,fps,fpsgraph,frameinterval,frameintervalgraph," +
-        "frameintervalhistogram,presentdelay,gputime,gputimeline,metalcpu,shaders,thermal," +
-        "framenumber,disk,toplabeledcommandbuffers,toplabeledencoders"
+        "device,layersize,layerscale,memory,refreshrate,thermal,gamemode,framenumber,fps,fpsgraph," +
+        "gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram," +
+        "metalcpu,shaders,gputimeline"
+    private static let hudFullElements =
+        "device,layersize,layerscale,memory,refreshrate,thermal,gamemode,framenumber,fps,fpsgraph," +
+        "gputime,presentdelay,frameinterval,frameintervalgraph,frameintervalhistogram," +
+        "metalcpu,shaders,gputimeline,disk,toplabeledcommandbuffers,toplabeledencoders"
+
+    private static let lsRegisterPath =
+        "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister"
 
     static var configDirectory: URL {
         PlayTools.playCoverContainer.appendingPathComponent("PTMC Config")
@@ -35,10 +44,14 @@ enum PTMCLaunchBridge {
         switch mode {
         case .off:
             return ""
+        case .minimal:
+            return hudMinimalElements
         case .standard:
             return hudStandardElements
         case .detailed:
             return hudDetailedElements
+        case .full:
+            return hudFullElements
         case .custom:
             let trimmed = customElements.trimmingCharacters(in: .whitespacesAndNewlines)
             return trimmed.isEmpty ? hudDetailedElements : trimmed
@@ -75,6 +88,14 @@ enum PTMCLaunchBridge {
         try syncGameModeIfNeeded(app: app, enabled: ptmc.gameMode)
     }
 
+    /// Refreshes LaunchServices registration after alias creation so macOS Game Mode recognizes Info.plist flags.
+    static func refreshLaunchServicesIfNeeded(app: PlayApp) {
+        guard app.settings.settings.ptmc.gameMode else {
+            return
+        }
+        registerWithLaunchServices(urls: [app.url, app.aliasURL])
+    }
+
     /// Environment overrides injected into the launched app for early Metal HUD and display initialization.
     static func launchEnvironment(for app: PlayApp) -> [String: String] {
         let ptmc = app.settings.settings.ptmc
@@ -86,15 +107,13 @@ enum PTMCLaunchBridge {
 
         if hudMode != .off {
             let elements = hudElements(for: hudMode, customElements: ptmc.hudCustomElements)
+            let effectiveScale = ptmc.hudScale >= 0.15 ? ptmc.hudScale : 0.35
             env["MTL_HUD_ENABLED"] = "1"
+            env["MTL_HUD_ALIGNMENT"] = "topright"
             env["MTL_HUD_DISABLE_MENU_BAR"] = "0"
-            env["MTL_HUD_SHOW_VALUE_RANGE"] = "1"
-            env["MTL_HUD_SHOW_METRICS_RANGE"] = "1"
+            env["MTL_HUD_SCALE"] = String(format: "%.2f", effectiveScale)
             if !elements.isEmpty {
                 env["MTL_HUD_ELEMENTS"] = elements
-            }
-            if ptmc.hudScale > 0.05 {
-                env["MTL_HUD_SCALE"] = String(format: "%.2f", ptmc.hudScale)
             }
         }
         return env
@@ -159,6 +178,16 @@ enum PTMCLaunchBridge {
         if changed {
             try app.info.write()
             try Shell.signApp(app.executable)
+            registerWithLaunchServices(urls: [app.url, app.aliasURL])
+        }
+    }
+
+    private static func registerWithLaunchServices(urls: [URL]) {
+        guard FileManager.default.isExecutableFile(atPath: lsRegisterPath) else {
+            return
+        }
+        for url in urls where FileManager.default.fileExists(atPath: url.path) {
+            _ = try? Shell.run(lsRegisterPath, "-f", url.path)
         }
     }
 

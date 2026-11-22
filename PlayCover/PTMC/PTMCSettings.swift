@@ -65,15 +65,19 @@ enum PTMCAudioFormat: String, Codable, CaseIterable, Equatable {
 
 enum PTMCHUDMode: String, Codable, CaseIterable, Equatable {
     case off
+    case minimal
     case standard
     case detailed
+    case full
     case custom
 
     var displayName: String {
         switch self {
         case .off: return "Off"
-        case .standard: return "Standard"
-        case .detailed: return "Detailed"
+        case .minimal: return "Minimal (FPS)"
+        case .standard: return "Compact (Standard)"
+        case .detailed: return "Detailed (iPad Full)"
+        case .full: return "Full (All Elements)"
         case .custom: return "Custom"
         }
     }
@@ -99,7 +103,7 @@ struct PTMCSettings: Codable, Equatable {
 
     var hudMode: PTMCHUDMode = .off
     var hudCustomElements = ""
-    var hudScale = 1.0
+    var hudScale = 0.35
 
     var directDisplay = false
     var gameMode = false
@@ -128,7 +132,8 @@ struct PTMCSettings: Codable, Equatable {
         ) ?? false
         hudMode = try container.decodeIfPresent(PTMCHUDMode.self, forKey: .hudMode) ?? .off
         hudCustomElements = try container.decodeIfPresent(String.self, forKey: .hudCustomElements) ?? ""
-        hudScale = try container.decodeIfPresent(Double.self, forKey: .hudScale) ?? 1.0
+        let decodedScale = try container.decodeIfPresent(Double.self, forKey: .hudScale) ?? 0.35
+        hudScale = decodedScale >= 0.15 ? decodedScale : 0.35
         directDisplay = try container.decodeIfPresent(Bool.self, forKey: .directDisplay) ?? false
         gameMode = try container.decodeIfPresent(Bool.self, forKey: .gameMode) ?? false
         disableDisplaySync = try container.decodeIfPresent(Bool.self, forKey: .disableDisplaySync) ?? false

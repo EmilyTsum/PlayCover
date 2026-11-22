@@ -112,6 +112,7 @@ class PlayApp: BaseApp {
                     // alias to keep its Info.plist copy in sync with the sealed bundle
                     removeAlias()
                     createAlias()
+                    PTMCLaunchBridge.refreshLaunchServicesIfNeeded(app: self)
 
                     runAppExec() // Splitting to reduce complexity
                 }

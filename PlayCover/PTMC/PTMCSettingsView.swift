@@ -129,10 +129,15 @@ struct PTMCSettingsView: View {
                 }
             }
 
-            Toggle(
-                "Include Metal HUD in Recording",
-                isOn: $settings.settings.ptmc.includeMetalHUDInCapture
-            )
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle(
+                    "Include Metal HUD in Recording",
+                    isOn: $settings.settings.ptmc.includeMetalHUDInCapture
+                )
+                Text("Off recommended to prevent HUD overlay flicker in captures.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
         }
     }
 
@@ -167,9 +172,9 @@ struct PTMCSettingsView: View {
 
             if settings.settings.ptmc.hudMode != .off {
                 HStack {
-                    Text(String(format: "HUD Scale (%.1fx):", settings.settings.ptmc.hudScale))
+                    Text(String(format: "HUD Scale (%.2fx):", settings.settings.ptmc.hudScale))
                     Spacer()
-                    Slider(value: $settings.settings.ptmc.hudScale, in: 0.5...2.0, step: 0.1)
+                    Slider(value: $settings.settings.ptmc.hudScale, in: 0.20...1.50, step: 0.05)
                         .frame(width: 220)
                 }
             }
@@ -181,11 +186,21 @@ struct PTMCSettingsView: View {
             Text("Display & Performance")
                 .font(.headline)
 
-            Toggle("Direct Display (Opaque + FramebufferOnly when Idle)",
-                   isOn: $settings.settings.ptmc.directDisplay)
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle("Direct Display (Opaque + FramebufferOnly when Idle)",
+                       isOn: $settings.settings.ptmc.directDisplay)
+                Text("Best with Match Mac Display (Native) + Full Screen; temporarily Composited while recording.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
 
-            Toggle("macOS Game Mode (LSSupportsGameMode + Games Category)",
-                   isOn: $settings.settings.ptmc.gameMode)
+            VStack(alignment: .leading, spacing: 2) {
+                Toggle("macOS Game Mode (LSSupportsGameMode + Games Category)",
+                       isOn: $settings.settings.ptmc.gameMode)
+                Text("Activates automatically in macOS Full Screen (Ctrl+Cmd+F); toggleable via the menu bar icon.")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+            }
 
             HStack {
                 Toggle("Disable Display Sync During Capture",
