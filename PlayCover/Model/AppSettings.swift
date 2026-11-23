@@ -30,6 +30,11 @@ struct AppSettingsData: Codable {
     var inverseScreenValues = false
     var metalHUD = false {
         didSet {
+            if !metalHUD && ptmc.hudMode != .off {
+                ptmc.hudMode = .off
+            } else if metalHUD && ptmc.hudMode == .off {
+                ptmc.hudMode = .standard
+            }
             do {
                 try Shell.setMetalHUD(bundleIdentifier, enabled: metalHUD)
             } catch {

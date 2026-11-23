@@ -18,12 +18,21 @@ struct PTMCSettingsView: View {
                 Divider()
                 displayPerformanceSection
                 Text(
-                    "Start/Stop Recording and Metal HUD can be toggled in-game via Capture & HUD menu (Cmd+Shift+R)."
+                    "Start/Stop Recording and HUD controls can be toggled via Capture & HUD menu (Cmd+Shift+R)."
                 )
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
             .padding()
+        }
+        .onAppear {
+            PTMCLaunchBridge.pullRuntimeHUDChangesIfNewer(into: settings)
+        }
+        .onChange(of: settings.settings.ptmc) { _ in
+            PTMCLaunchBridge.syncRuntimeConfigNow(settings: settings)
+        }
+        .onChange(of: settings.settings.resolution) { _ in
+            PTMCLaunchBridge.syncRuntimeConfigNow(settings: settings)
         }
     }
 
@@ -129,12 +138,23 @@ struct PTMCSettingsView: View {
                 }
             }
 
+            HStack {
+                Text("Recording HUD Overlay:")
+                Spacer()
+                Picker("", selection: $settings.settings.ptmc.recordingOverlayMode) {
+                    ForEach(PTMCRecordingOverlayMode.allCases, id: \.self) { mode in
+                        Text(mode.displayName).tag(mode)
+                    }
+                }
+                .frame(width: 220)
+            }
+
             VStack(alignment: .leading, spacing: 2) {
                 Toggle(
                     "Include Metal HUD in Recording",
                     isOn: $settings.settings.ptmc.includeMetalHUDInCapture
                 )
-                Text("Off recommended to prevent HUD overlay flicker in captures.")
+                Text("Uses post-present capture so Metal HUD records cleanly without flicker.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }

@@ -83,6 +83,20 @@ enum PTMCHUDMode: String, Codable, CaseIterable, Equatable {
     }
 }
 
+enum PTMCRecordingOverlayMode: String, Codable, CaseIterable, Equatable {
+    case off
+    case compact
+    case detailed
+
+    var displayName: String {
+        switch self {
+        case .off: return "Off"
+        case .compact: return "Compact Pill"
+        case .detailed: return "Detailed Card"
+        }
+    }
+}
+
 /// Per-app configuration for in-process Metal capture, Metal HUD, Direct Display, and Game Mode.
 struct PTMCSettings: Codable, Equatable {
     var enabled = true
@@ -104,6 +118,7 @@ struct PTMCSettings: Codable, Equatable {
     var hudMode: PTMCHUDMode = .off
     var hudCustomElements = ""
     var hudScale = 0.15
+    var recordingOverlayMode: PTMCRecordingOverlayMode = .compact
 
     var directDisplay = false
     var gameMode = false
@@ -134,6 +149,9 @@ struct PTMCSettings: Codable, Equatable {
         hudCustomElements = try container.decodeIfPresent(String.self, forKey: .hudCustomElements) ?? ""
         let decodedScale = try container.decodeIfPresent(Double.self, forKey: .hudScale) ?? 0.15
         hudScale = (decodedScale >= 0.05 && decodedScale <= 0.40) ? decodedScale : 0.15
+        recordingOverlayMode = try container.decodeIfPresent(
+            PTMCRecordingOverlayMode.self, forKey: .recordingOverlayMode
+        ) ?? .compact
         directDisplay = try container.decodeIfPresent(Bool.self, forKey: .directDisplay) ?? false
         gameMode = try container.decodeIfPresent(Bool.self, forKey: .gameMode) ?? false
         disableDisplaySync = try container.decodeIfPresent(Bool.self, forKey: .disableDisplaySync) ?? false
@@ -176,6 +194,7 @@ struct PTMCSettings: Codable, Equatable {
             "hudMode": effectiveHUDMode.rawValue,
             "hudElements": hudCustomElements,
             "hudScale": hudScale,
+            "recordingOverlayMode": recordingOverlayMode.rawValue,
             "directDisplay": directDisplay,
             "matchMacDisplay": matchMacDisplay
         ]
