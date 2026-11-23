@@ -120,7 +120,6 @@ struct PTMCSettings: Codable, Equatable {
     var hudScale = 0.15
     var recordingOverlayMode: PTMCRecordingOverlayMode = .compact
 
-    var directDisplay = false
     var gameMode = false
     var disableDisplaySync = false
     var forceSDRDisplay = false
@@ -152,7 +151,6 @@ struct PTMCSettings: Codable, Equatable {
         recordingOverlayMode = try container.decodeIfPresent(
             PTMCRecordingOverlayMode.self, forKey: .recordingOverlayMode
         ) ?? .compact
-        directDisplay = try container.decodeIfPresent(Bool.self, forKey: .directDisplay) ?? false
         gameMode = try container.decodeIfPresent(Bool.self, forKey: .gameMode) ?? false
         disableDisplaySync = try container.decodeIfPresent(Bool.self, forKey: .disableDisplaySync) ?? false
         forceSDRDisplay = try container.decodeIfPresent(Bool.self, forKey: .forceSDRDisplay) ?? false
@@ -195,7 +193,6 @@ struct PTMCSettings: Codable, Equatable {
             "hudElements": hudCustomElements,
             "hudScale": hudScale,
             "recordingOverlayMode": recordingOverlayMode.rawValue,
-            "directDisplay": directDisplay,
             "matchMacDisplay": matchMacDisplay
         ]
     }

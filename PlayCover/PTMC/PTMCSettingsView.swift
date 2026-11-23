@@ -216,14 +216,6 @@ struct PTMCSettingsView: View {
                 .font(.headline)
 
             VStack(alignment: .leading, spacing: 2) {
-                Toggle("Direct Display (Opaque + FramebufferOnly when Idle)",
-                       isOn: $settings.settings.ptmc.directDisplay)
-                Text("Best in Direct Fullscreen (Ctrl+Cmd+D) at native panel scale; Composited while recording.")
-                    .font(.caption)
-                    .foregroundColor(.secondary)
-            }
-
-            VStack(alignment: .leading, spacing: 2) {
                 Toggle("macOS Game Mode (LSSupportsGameMode + Games Category)",
                        isOn: $settings.settings.ptmc.gameMode)
                 Text("Activates automatically in macOS Full Screen (Ctrl+Cmd+F); toggleable via the menu bar icon.")

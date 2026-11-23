@@ -132,7 +132,6 @@ enum PTMCLaunchBridge {
         let ptmc = app.settings.settings.ptmc
         let hudMode = effectiveHUDMode(for: app)
         var env: [String: String] = [
-            "PTMC_DIRECT_DISPLAY": ptmc.directDisplay ? "1" : "0",
             "PTMC_HUD_MODE": hudMode.rawValue,
             "PTMC_RECORDING_HUD": ptmc.recordingOverlayMode.rawValue
         ]
@@ -233,14 +232,6 @@ enum PTMCLaunchBridge {
             }
             if app.info[bool: "GCSupportsGameMode"] == true {
                 app.info[bool: "GCSupportsGameMode"] = false
-                changed = true
-            }
-        }
-
-        // Disable macOS notch letterbox compatibility mode when Direct Display is enabled.
-        if ptmc.directDisplay {
-            if app.info[bool: "NSPrefersDisplaySafeAreaCompatibilityMode"] != false {
-                app.info[bool: "NSPrefersDisplaySafeAreaCompatibilityMode"] = false
                 changed = true
             }
         }
