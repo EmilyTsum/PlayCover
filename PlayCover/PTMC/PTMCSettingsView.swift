@@ -202,7 +202,7 @@ struct PTMCSettingsView: View {
                         Slider(value: $settings.settings.ptmc.hudScale, in: 0.05...0.40, step: 0.01)
                             .frame(width: 220)
                     }
-                    Text("Apple default is 20% (0.20). Lower values shrink HUD width (min 300px).")
+                    Text("Scales both Metal HUD and Recording Overlay width (Apple default 0.20, min 300px).")
                         .font(.caption)
                         .foregroundColor(.secondary)
                 }
@@ -218,7 +218,7 @@ struct PTMCSettingsView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Toggle("Direct Display (Opaque + FramebufferOnly when Idle)",
                        isOn: $settings.settings.ptmc.directDisplay)
-                Text("Best with Match Mac Display (Native) + Full Screen; temporarily Composited while recording.")
+                Text("Best in Direct Fullscreen (Ctrl+Cmd+D) at native panel scale; Composited while recording.")
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
